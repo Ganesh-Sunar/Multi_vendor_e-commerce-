@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="col-md-6 mx-auto card card-body text-center"><h3>{{ title }}</h3><p>{{ message }}</p><a class="btn btn-dark" href="{% url 'accounts:login' %}">Login</a></div>
+{% endblock %}

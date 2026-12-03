@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Shop profile{% endblock %}
+{% block content %}
+<div class="col-md-7 mx-auto card card-body form-body">
+  <h3>Shop profile
+    <span class="badge bg-{% if profile.status == 'approved' %}success{% elif profile.status == 'rejected' %}danger{% else %}warning text-dark{% endif %} fs-6">{{ profile.get_status_display }}</span>
+  </h3>
+  {% if profile.status == 'pending' %}<div class="alert alert-warning">An admin must approve your shop before your products become visible.</div>{% endif %}
+  {% if profile.status == 'rejected' %}<div class="alert alert-danger">Your shop was rejected. Update your details and contact the admin.</div>{% endif %}
+  {% if profile.logo %}<img src="{{ profile.logo.url }}" height="80" class="mb-3" alt="logo">{% endif %}
+  <form method="post" enctype="multipart/form-data">{% csrf_token %}
+    {% include "_form.html" %}
+    <button class="btn btn-dark">Save</button>
+  </form>
+</div>
+{% endblock %}

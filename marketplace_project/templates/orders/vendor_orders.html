@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Shop orders{% endblock %}
+{% block content %}
+<h3>Orders for my shop</h3>
+<form method="get" class="mb-3 d-flex gap-2" style="max-width:360px">
+  <select name="status" class="form-select"><option value="">All statuses</option>{% for v, l in statuses %}<option value="{{ v }}" {% if v == status %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <button class="btn btn-dark">Filter</button>
+</form>
+<table class="table align-middle">
+  <thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Product</th><th>Qty</th><th>Amount</th><th>Payment</th><th>Update status</th></tr></thead>
+  <tbody>
+  {% for i in page_obj %}
+    <tr><td>#{{ i.order_id }}</td><td>{{ i.order.created_at|date:"Y-m-d" }}</td>
+      <td>{{ i.order.full_name }}<br><small class="text-muted">{{ i.order.phone }} · {{ i.order.city }}</small></td>
+      <td>{{ i.product_name }}</td><td>{{ i.quantity }}</td><td>Rs. {{ i.subtotal }}</td>
+      <td>{{ i.order.get_payment_method_display }}<br><small>{{ i.order.get_payment_status_display }}</small></td>
+      <td><form method="post" action="{% url 'orders:vendor_item_status' i.pk %}" class="d-flex gap-1">{% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <select name="status" class="form-select form-select-sm">{% for v, l in statuses %}<option value="{{ v }}" {% if v == i.status %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+        <button class="btn btn-sm btn-dark">Save</button></form></td></tr>
+  {% empty %}<tr><td colspan="8" class="text-muted">No orders yet.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% include "_pagination.html" %}
+{% endblock %}

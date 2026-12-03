@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ shop.shop_name }}{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center gap-3 mb-4">
+  {% if shop.logo %}<img src="{{ shop.logo.url }}" height="70" alt="logo">{% endif %}
+  <div><h2 class="mb-0">{{ shop.shop_name }}</h2><p class="text-muted mb-0">{{ shop.description }}</p></div>
+</div>
+<div class="row g-3">
+  {% for product in page_obj %}{% include "catalog/_product_card.html" %}{% empty %}<p>No products yet.</p>{% endfor %}
+</div>
+{% include "_pagination.html" %}
+{% endblock %}

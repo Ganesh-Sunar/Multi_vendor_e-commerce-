@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<div class="col-md-5 mx-auto card card-body form-body">
+  <h3 class="mb-3">Login</h3>
+  <form method="post">{% csrf_token %}
+    {% include "_form.html" %}
+    <input type="hidden" name="next" value="{{ request.GET.next }}">
+    <button class="btn btn-dark w-100">Login</button>
+  </form>
+  <div class="d-flex justify-content-between mt-3 small">
+    <a href="{% url 'accounts:password_reset' %}">Forgot password?</a>
+    <a href="{% url 'accounts:register' %}">Create account</a>
+  </div>
+</div>
+{% endblock %}

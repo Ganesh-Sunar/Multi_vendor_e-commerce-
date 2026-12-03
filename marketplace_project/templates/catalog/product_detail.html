@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-md-6">
+    {% if product.image %}<img src="{{ product.image.url }}" class="img-fluid rounded" alt="{{ product.name }}">{% else %}<div class="bg-secondary-subtle rounded p-5 text-center text-muted">No image</div>{% endif %}
+    <div class="d-flex gap-2 mt-2 flex-wrap">
+      {% for img in product.images.all %}<img src="{{ img.image.url }}" height="80" class="rounded border" alt="">{% endfor %}
+    </div>
+  </div>
+  <div class="col-md-6">
+    <small class="text-muted">{{ product.category.name }}</small>
+    <h2>{{ product.name }}</h2>
+    <p>Sold by <a href="{% url 'vendors:shop_detail' product.vendor.slug %}">{{ product.vendor.shop_name }}</a></p>
+    <h3 class="text-success">Rs. {{ product.price }}</h3>
+    <p>{{ product.description|linebreaksbr }}</p>
+    {% if product.in_stock %}
+      <p class="text-muted">{{ product.stock }} in stock</p>
+      {% if user.is_authenticated and not user.is_customer %}
+        <div class="alert alert-info">Log in with a customer account to buy.</div>
+      {% else %}
+        <form method="post" action="{% url 'cart:add' product.pk %}" class="d-flex gap-2">{% csrf_token %}
+          <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" class="form-control" style="width:90px">
+          <button class="btn btn-warning">Add to cart</button>
+        </form>
+        {% if not user.is_authenticated %}<small class="text-muted">You'll be asked to log in.</small>{% endif %}
+      {% endif %}
+    {% else %}<span class="badge bg-danger fs-6">Out of stock</span>{% endif %}
+  </div>
+</div>
+{% if related %}
+<h5 class="mt-5">More in {{ product.category.name }}</h5>
+<div class="row g-3">{% for product in related %}{% include "catalog/_product_card.html" %}{% endfor %}</div>
+{% endif %}
+{% endblock %}

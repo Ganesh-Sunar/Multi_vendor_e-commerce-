@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}All products{% endblock %}
+{% block content %}
+<h3>All products (platform-wide)</h3>
+<table class="table align-middle">
+  <thead><tr><th>Name</th><th>Vendor</th><th>Category</th><th>Price</th><th>Stock</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {% for p in page_obj %}
+    <tr><td>{{ p.name }}</td><td>{{ p.vendor.shop_name }}</td><td>{{ p.category.name }}</td><td>Rs. {{ p.price }}</td><td>{{ p.stock }}</td>
+      <td>{% if p.is_active %}<span class="badge bg-success">Active</span>{% else %}<span class="badge bg-secondary">Hidden</span>{% endif %}</td>
+      <td><form method="post" action="{% url 'catalog:admin_product_toggle' p.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-dark">{% if p.is_active %}Hide{% else %}Show{% endif %}</button></form></td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% include "_pagination.html" %}
+{% endblock %}

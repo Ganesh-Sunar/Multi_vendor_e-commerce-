@@ -1,0 +1,9 @@
+.product-img { height: 200px; width: 100%; object-fit: cover; }
+.form-body input:not([type=checkbox]):not([type=radio]):not([type=file]),
+.form-body select, .form-body textarea {
+  display: block; width: 100%; padding: .375rem .75rem; font-size: 1rem;
+  border: 1px solid #ced4da; border-radius: .375rem; background: #fff;
+}
+.form-body ul { list-style: none; padding-left: 0; }
+.form-body ul li label { margin-left: .4rem; }
+.errorlist { color: #dc3545; list-style: none; padding-left: 0; font-size: .875rem; }

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Vendor dashboard{% endblock %}
+{% block content %}
+<h3>Vendor dashboard {% if shop %}<small class="text-muted">· {{ shop.shop_name }}</small>{% endif %}</h3>
+{% if not_approved %}
+  <div class="alert alert-warning">Your shop is not approved yet. <a href="{% url 'vendors:profile' %}">Complete your shop profile</a> and wait for an admin.</div>
+{% else %}
+<div class="row g-3 my-1">
+  {% include "dashboards/_stat.html" with label="Products" value=product_count %}
+  {% include "dashboards/_stat.html" with label="Units sold" value=units_sold %}
+  {% include "dashboards/_stat.html" with label="Sales" value=revenue prefix="Rs. " %}
+  {% include "dashboards/_stat.html" with label="Items to process" value=pending_items %}
+</div>
+<div class="row g-4 mt-1">
+  <div class="col-md-8"><div class="card card-body"><h6>Recent order items</h6>
+    <table class="table table-sm mb-0"><tbody>
+    {% for i in recent_items %}<tr><td>#{{ i.order_id }}</td><td>{{ i.product_name }} × {{ i.quantity }}</td><td>Rs. {{ i.subtotal }}</td><td>{{ i.get_status_display }}</td></tr>
+    {% empty %}<tr><td class="text-muted">No orders yet.</td></tr>{% endfor %}</tbody></table></div></div>
+  <div class="col-md-4"><div class="card card-body"><h6>Low stock (≤ 5)</h6>
+    {% for p in low_stock %}<div class="d-flex justify-content-between"><span>{{ p.name }}</span><strong>{{ p.stock }}</strong></div>{% empty %}<span class="text-muted">All good.</span>{% endfor %}</div></div>
+</div>
+{% endif %}
+{% endblock %}

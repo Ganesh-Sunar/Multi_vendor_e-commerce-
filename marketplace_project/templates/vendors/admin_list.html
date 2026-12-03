@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Vendors{% endblock %}
+{% block content %}
+<h3>Vendor approvals</h3>
+<div class="mb-3 btn-group">
+  <a class="btn btn-outline-dark btn-sm {% if not status %}active{% endif %}" href="?">All</a>
+  <a class="btn btn-outline-dark btn-sm {% if status == 'pending' %}active{% endif %}" href="?status=pending">Pending</a>
+  <a class="btn btn-outline-dark btn-sm {% if status == 'approved' %}active{% endif %}" href="?status=approved">Approved</a>
+  <a class="btn btn-outline-dark btn-sm {% if status == 'rejected' %}active{% endif %}" href="?status=rejected">Rejected</a>
+</div>
+<table class="table table-hover align-middle">
+  <thead><tr><th>Shop</th><th>Owner</th><th>Email</th><th>Status</th><th>Joined</th><th></th></tr></thead>
+  <tbody>
+  {% for v in page_obj %}
+    <tr>
+      <td>{{ v.shop_name }}</td><td>{{ v.user.username }}</td><td>{{ v.user.email }}</td>
+      <td>{{ v.get_status_display }}</td><td>{{ v.created_at|date:"Y-m-d" }}</td>
+      <td class="d-flex gap-1">
+        {% if v.status != 'approved' %}<form method="post" action="{% url 'vendors:admin_set_status' v.pk 'approved' %}">{% csrf_token %}<button class="btn btn-success btn-sm">Approve</button></form>{% endif %}
+        {% if v.status != 'rejected' %}<form method="post" action="{% url 'vendors:admin_set_status' v.pk 'rejected' %}">{% csrf_token %}<button class="btn btn-outline-danger btn-sm">Reject</button></form>{% endif %}
+      </td>
+    </tr>
+  {% empty %}<tr><td colspan="6" class="text-muted">No vendors.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% include "_pagination.html" %}
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Redirecting to eSewa{% endblock %}
+{% block content %}
+<div class="col-md-6 mx-auto card card-body text-center">
+  <h4>Redirecting you to eSewa…</h4>
+  <p class="text-muted">Order #{{ order.pk }} · Rs. {{ order.total }}</p>
+  <form id="esewa-form" action="{{ action }}" method="POST">
+    {% for name, value in fields.items %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+    <noscript><button class="btn btn-success">Continue to eSewa</button></noscript>
+  </form>
+  <script>document.getElementById("esewa-form").submit();</script>
+</div>
+{% endblock %}

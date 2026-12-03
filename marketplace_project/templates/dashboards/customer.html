@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}My dashboard{% endblock %}
+{% block content %}
+<h3>Hello, {{ user.first_name|default:user.username }} 👋</h3>
+<div class="row g-3 my-1">
+  {% include "dashboards/_stat.html" with label="Orders" value=order_count %}
+  {% include "dashboards/_stat.html" with label="Active orders" value=active_orders %}
+  {% include "dashboards/_stat.html" with label="Total spent" value=total_spent prefix="Rs. " %}
+  {% include "dashboards/_stat.html" with label="In cart" value=cart_count %}
+</div>
+<div class="card card-body mt-3"><h6>Recent orders</h6>
+  <table class="table table-sm mb-0"><tbody>
+  {% for o in recent_orders %}<tr><td><a href="{% url 'orders:detail' o.pk %}">#{{ o.pk }}</a></td><td>{{ o.created_at|date:"Y-m-d" }}</td><td>Rs. {{ o.total }}</td><td>{{ o.get_payment_method_display }}</td><td>{{ o.get_status_display }}</td></tr>
+  {% empty %}<tr><td class="text-muted">No orders yet. <a href="{% url 'catalog:product_list' %}">Start shopping</a></td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

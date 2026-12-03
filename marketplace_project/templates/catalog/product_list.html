@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Products{% endblock %}
+{% block content %}
+<div class="row">
+  <aside class="col-lg-3 mb-4">
+    <form method="get" class="card card-body">
+      <h6>Search &amp; filter</h6>
+      <input class="form-control mb-2" name="q" value="{{ q }}" placeholder="Search products…">
+      <select class="form-select mb-2" name="category">
+        <option value="">All categories</option>
+        {% for c in categories %}<option value="{{ c.slug }}" {% if c.slug == category %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+      </select>
+      <select class="form-select mb-2" name="vendor">
+        <option value="">All vendors</option>
+        {% for v in vendors %}<option value="{{ v.slug }}" {% if v.slug == vendor %}selected{% endif %}>{{ v.shop_name }}</option>{% endfor %}
+      </select>
+      <div class="input-group mb-2">
+        <input class="form-control" name="min_price" value="{{ min_price }}" placeholder="Min Rs.">
+        <input class="form-control" name="max_price" value="{{ max_price }}" placeholder="Max Rs.">
+      </div>
+      <select class="form-select mb-2" name="sort">
+        <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest</option>
+        <option value="price_low" {% if sort == 'price_low' %}selected{% endif %}>Price: low to high</option>
+        <option value="price_high" {% if sort == 'price_high' %}selected{% endif %}>Price: high to low</option>
+        <option value="name" {% if sort == 'name' %}selected{% endif %}>Name A–Z</option>
+      </select>
+      <button class="btn btn-dark">Apply</button>
+      <a class="btn btn-link btn-sm" href="{% url 'catalog:product_list' %}">Reset</a>
+    </form>
+  </aside>
+  <section class="col-lg-9">
+    <p class="text-muted">{{ page_obj.paginator.count }} product{{ page_obj.paginator.count|pluralize }} found</p>
+    <div class="row g-3">
+      {% for product in page_obj %}{% include "catalog/_product_card.html" %}
+      {% empty %}<p>No products match your search.</p>{% endfor %}
+    </div>
+    {% include "_pagination.html" %}
+  </section>
+</div>
+{% endblock %}

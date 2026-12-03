@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Order #{{ order.pk }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center">
+  <h3>Order #{{ order.pk }}</h3>
+  <span class="badge bg-dark fs-6">{{ order.get_status_display }}</span>
+</div>
+<div class="row g-4 mt-1">
+  <div class="col-md-7">
+    <table class="table">
+      <thead><tr><th>Product</th>{% if admin_view %}<th>Vendor</th>{% endif %}<th>Price</th><th>Qty</th><th>Subtotal</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for i in order.items.all %}
+        <tr><td>{{ i.product_name }}</td>{% if admin_view %}<td>{{ i.vendor.shop_name }}</td>{% endif %}<td>Rs. {{ i.price }}</td><td>{{ i.quantity }}</td><td>Rs. {{ i.subtotal }}</td><td>{{ i.get_status_display }}</td></tr>
+      {% endfor %}
+      </tbody>
+      <tfoot><tr><th colspan="{% if admin_view %}4{% else %}3{% endif %}" class="text-end">Total</th><th colspan="2">Rs. {{ order.total }}</th></tr></tfoot>
+    </table>
+  </div>
+  <div class="col-md-5">
+    <div class="card card-body mb-3">
+      <h6>Delivery</h6>
+      {% if admin_view %}<p class="mb-1">Customer: {{ order.customer.username }}</p>{% endif %}
+      <p class="mb-0">{{ order.full_name }} · {{ order.phone }}<br>{{ order.address }}, {{ order.city }}{% if order.note %}<br><em>{{ order.note }}</em>{% endif %}</p>
+    </div>
+    <div class="card card-body mb-3">
+      <h6>Payment</h6>
+      <p class="mb-1">{{ order.get_payment_method_display }} — <strong>{{ order.get_payment_status_display }}</strong></p>
+      {% for p in order.payments.all %}
+        <small class="text-muted d-block">{{ p.created_at|date:"Y-m-d H:i" }} · {{ p.get_status_display }}{% if p.transaction_code %} · eSewa ref: {{ p.transaction_code }}{% endif %}{% if p.transaction_uuid %} · {{ p.transaction_uuid }}{% endif %}</small>
+      {% endfor %}
+      {% if not admin_view and order.payment_method == 'esewa' and order.payment_status != 'paid' and order.status != 'cancelled' %}
+        <a class="btn btn-success btn-sm mt-2" href="{% url 'payments:esewa_start' order.pk %}">Pay with eSewa{% if order.payment_status == 'failed' %} (retry){% endif %}</a>
+      {% endif %}
+    </div>
+    {% if admin_view %}
+      {% if order.status != 'cancelled' %}<form method="post" action="{% url 'orders:admin_cancel' order.pk %}" onsubmit="return confirm('Cancel this order?')">{% csrf_token %}<button class="btn btn-outline-danger btn-sm">Cancel order (restore stock)</button></form>{% endif %}
+      <a class="btn btn-link" href="{% url 'orders:admin_list' %}">← All orders</a>
+    {% else %}
+      {% if order.is_cancellable %}<form method="post" action="{% url 'orders:cancel' order.pk %}" onsubmit="return confirm('Cancel this order?')">{% csrf_token %}<button class="btn btn-outline-danger btn-sm">Cancel order</button></form>{% endif %}
+      <a class="btn btn-link" href="{% url 'orders:history' %}">← My orders</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

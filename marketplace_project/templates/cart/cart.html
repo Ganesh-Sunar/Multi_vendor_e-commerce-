@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Cart{% endblock %}
+{% block content %}
+<h3>Shopping cart</h3>
+{% if items %}
+<table class="table align-middle">
+  <thead><tr><th>Product</th><th>Vendor</th><th>Price</th><th style="width:160px">Qty</th><th>Subtotal</th><th></th></tr></thead>
+  <tbody>
+  {% for item in items %}
+    <tr>
+      <td><a href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a></td>
+      <td>{{ item.product.vendor.shop_name }}</td><td>Rs. {{ item.product.price }}</td>
+      <td><form method="post" action="{% url 'cart:update' item.pk %}" class="d-flex gap-1">{% csrf_token %}
+        <input type="number" name="quantity" value="{{ item.quantity }}" min="0" max="{{ item.product.stock }}" class="form-control form-control-sm">
+        <button class="btn btn-sm btn-outline-dark">Update</button></form></td>
+      <td>Rs. {{ item.subtotal }}</td>
+      <td><form method="post" action="{% url 'cart:remove' item.pk %}">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">✕</button></form></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+  <tfoot><tr><th colspan="4" class="text-end">Total</th><th colspan="2">Rs. {{ cart.total }}</th></tr></tfoot>
+</table>
+<div class="d-flex justify-content-between">
+  <a class="btn btn-outline-dark" href="{% url 'catalog:product_list' %}">Continue shopping</a>
+  <a class="btn btn-warning" href="{% url 'orders:checkout' %}">Proceed to checkout</a>
+</div>
+{% else %}
+<p class="text-muted">Your cart is empty.</p><a class="btn btn-dark" href="{% url 'catalog:product_list' %}">Browse products</a>
+{% endif %}
+{% endblock %}

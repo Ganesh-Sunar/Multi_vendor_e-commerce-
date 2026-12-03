@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Admin dashboard{% endblock %}
+{% block content %}
+<h3>Admin dashboard</h3>
+<div class="row g-3 my-1">
+  {% include "dashboards/_stat.html" with label="Users" value=users %}
+  {% include "dashboards/_stat.html" with label="Vendors" value=vendors_total %}
+  {% include "dashboards/_stat.html" with label="Pending vendors" value=vendors_pending %}
+  {% include "dashboards/_stat.html" with label="Products" value=products %}
+  {% include "dashboards/_stat.html" with label="Orders" value=orders %}
+  {% include "dashboards/_stat.html" with label="Revenue (paid)" value=revenue prefix="Rs. " %}
+</div>
+<div class="row g-4 mt-1">
+  <div class="col-md-7"><div class="card card-body"><h6>Recent orders</h6>
+    <table class="table table-sm mb-0"><tbody>
+    {% for o in recent_orders %}<tr><td><a href="{% url 'orders:admin_detail' o.pk %}">#{{ o.pk }}</a></td><td>{{ o.customer.username }}</td><td>Rs. {{ o.total }}</td><td>{{ o.get_status_display }}</td></tr>
+    {% empty %}<tr><td class="text-muted">No orders yet.</td></tr>{% endfor %}</tbody></table></div></div>
+  <div class="col-md-5">
+    <div class="card card-body mb-3"><h6>Orders by status</h6>
+      {% for s in by_status %}<div class="d-flex justify-content-between"><span class="text-capitalize">{{ s.status }}</span><strong>{{ s.n }}</strong></div>{% empty %}<span class="text-muted">—</span>{% endfor %}</div>
+    <div class="card card-body"><h6>Vendors awaiting approval</h6>
+      {% for v in pending_vendors %}<div>{{ v.shop_name }} <small class="text-muted">({{ v.user.username }})</small></div>{% empty %}<span class="text-muted">None 🎉</span>{% endfor %}
+      <a href="{% url 'vendors:admin_list' %}?status=pending" class="small mt-2">Review vendors →</a></div>
+  </div>
+</div>
+{% endblock %}

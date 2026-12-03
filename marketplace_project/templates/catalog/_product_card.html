@@ -1,0 +1,14 @@
+<div class="col-6 col-md-4">
+  <div class="card h-100 shadow-sm">
+    <a href="{{ product.get_absolute_url }}">
+      {% if product.image %}<img src="{{ product.image.url }}" class="card-img-top product-img" alt="{{ product.name }}">
+      {% else %}<div class="product-img bg-secondary-subtle d-flex align-items-center justify-content-center text-muted">No image</div>{% endif %}
+    </a>
+    <div class="card-body">
+      <small class="text-muted">{{ product.category.name }} · <a href="{% url 'vendors:shop_detail' product.vendor.slug %}">{{ product.vendor.shop_name }}</a></small>
+      <h6 class="card-title mt-1"><a class="text-decoration-none text-dark" href="{{ product.get_absolute_url }}">{{ product.name }}</a></h6>
+      <p class="fw-bold mb-0">Rs. {{ product.price }}</p>
+      {% if not product.in_stock %}<span class="badge bg-danger">Out of stock</span>{% endif %}
+    </div>
+  </div>
+</div>

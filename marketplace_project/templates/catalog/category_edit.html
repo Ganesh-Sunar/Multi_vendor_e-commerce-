@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Edit category{% endblock %}
+{% block content %}
+<div class="col-md-5 mx-auto card card-body form-body"><h4>Edit {{ category.name }}</h4>
+<form method="post">{% csrf_token %}{% include "_form.html" %}<button class="btn btn-dark">Save</button> <a class="btn btn-link" href="{% url 'catalog:category_list' %}">Back</a></form></div>
+{% endblock %}

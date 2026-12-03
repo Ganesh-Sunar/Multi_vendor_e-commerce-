@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Checkout{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-md-7"><div class="card card-body form-body">
+    <h3>Checkout</h3>
+    <form method="post">{% csrf_token %}
+      {% include "_form.html" %}
+      <button class="btn btn-warning w-100">Place order</button>
+    </form>
+  </div></div>
+  <div class="col-md-5"><div class="card card-body">
+    <h5>Order summary</h5>
+    <ul class="list-group list-group-flush mb-2">
+      {% for item in items %}<li class="list-group-item d-flex justify-content-between"><span>{{ item.product.name }} × {{ item.quantity }}</span><span>Rs. {{ item.subtotal }}</span></li>{% endfor %}
+    </ul>
+    <h5 class="d-flex justify-content-between"><span>Total</span><span>Rs. {{ cart.total }}</span></h5>
+    <small class="text-muted">Choosing eSewa will redirect you to eSewa to complete the payment.</small>
+  </div></div>
+</div>
+{% endblock %}

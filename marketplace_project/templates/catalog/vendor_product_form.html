@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-md-7"><div class="card card-body form-body">
+    <h3>{{ title }}</h3>
+    <form method="post" enctype="multipart/form-data">{% csrf_token %}
+      {% include "_form.html" %}
+      <button class="btn btn-dark">Save</button>
+      <a class="btn btn-link" href="{% url 'catalog:vendor_product_list' %}">Back</a>
+    </form>
+  </div></div>
+  {% if product %}
+  <div class="col-md-5"><div class="card card-body form-body">
+    <h5>Gallery images</h5>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      {% for img in product.images.all %}
+        <form method="post" action="{% url 'catalog:vendor_product_delete_image' product.pk img.pk %}">{% csrf_token %}
+          <img src="{{ img.image.url }}" height="70" class="rounded border d-block" alt=""><button class="btn btn-sm btn-link text-danger p-0">remove</button>
+        </form>
+      {% empty %}<span class="text-muted">None yet.</span>{% endfor %}
+    </div>
+    <form method="post" enctype="multipart/form-data" action="{% url 'catalog:vendor_product_add_image' product.pk %}">{% csrf_token %}
+      {{ image_form.image }} <button class="btn btn-outline-dark btn-sm mt-2">Upload</button>
+    </form>
+  </div></div>
+  {% endif %}
+</div>
+{% endblock %}
